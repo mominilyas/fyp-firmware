@@ -20,7 +20,7 @@ jobs:
         run: |
           arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-          arduino-cli lib install "U8g2" "DHT sensor library" "Adafruit Unified Sensor" "PubSubClient"
+          arduino-cli lib install "U8g2" "DHT sensor library" "Adafruit Unified Sensor" "PubSubClient" "LiquidCrystal I2C"
       - name: Compile
         env:
           CODE: ${{ inputs.code_b64 }}
