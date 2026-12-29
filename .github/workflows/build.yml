@@ -1,0 +1,39 @@
+name: Build firmware
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Firmware version, for example 1.2.0
+        required: true
+      code_b64:
+        description: Sketch source, base64
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install ESP32 core and libraries
+        run: |
+          arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli lib install "U8g2" "DHT sensor library" "Adafruit Unified Sensor" "PubSubClient"
+      - name: Compile
+        env:
+          CODE: ${{ inputs.code_b64 }}
+        run: |
+          mkdir -p fw
+          echo "$CODE" | base64 -d > fw/fw.ino
+          arduino-cli compile --fqbn esp32:esp32:adafruit_metro_esp32s3 --output-dir out fw
+      - name: Publish bin
+        run: |
+          mkdir -p firmware
+          cp out/fw.ino.bin firmware/fyp-${{ inputs.version }}.bin
+          git config user.name "fyp-build"
+          git config user.email "fyp-build@users.noreply.github.com"
+          git add firmware
+          git commit -m "firmware ${{ inputs.version }}"
+          git push
